@@ -1,0 +1,92 @@
+# KessenManage 設定ファイル
+
+# 決闘開始までのカウントダウン秒数 (0 で即開始 / 0〜60)
+countdown-seconds: 3
+
+# 勝利演出・勝利メッセージの設定
+victory:
+  # 勝利したプレイヤーの半径何ブロック以内にタイトルと効果音を届けるか (0〜1000)
+  # チーム戦では、生き残っている勝利チームの各プレイヤーが中心になります。
+  radius: 200
+  # 画面中央に表示するタイトル。%winner% は勝者名 (チーム戦ではチーム名) に置き換わります。
+  # MiniMessage 記法 (<gold>, <bold> など) が使えます。
+  title-format: "%winner%の勝利！！"
+  # タイトルのサブタイトル。空文字なら非表示。%winner% が使えます。
+  subtitle-format: ""
+  # タイトルの表示時間 (20 ticks = 1 秒)
+  fade-in-ticks: 10
+  stay-ticks: 70
+  fade-out-ticks: 20
+  # 全員のチャット欄に表示するメッセージ。%winner% / %loser% が使えます。
+  # 例: "AliceがBobに決闘に勝った！" (チーム戦ではチーム名が入ります)
+  broadcast-format: "%winner%が%loser%に決闘に勝った！"
+  # 引き分けになったときに全員のチャット欄に表示するメッセージ
+  draw-format: "決闘は引き分けに終わった！"
+  # 半径内のプレイヤーに流す効果音
+  sound:
+    key: "ui.toast.challenge_complete"
+    volume: 1.0
+    pitch: 1.0
+
+# 勝利報酬の設定 (オプション)
+reward:
+  # true にすると、勝利した側に下の items のアイテムを付与します。
+  enabled: false
+  # 報酬を受け取る範囲:
+  #   ALL_WINNERS … 勝利したチームのオンラインメンバー全員 (1対1・バトルロイヤルでは勝者のみ)
+  #   SURVIVORS   … 決闘終了時に生き残っている勝利メンバーのみ
+  recipients: ALL_WINNERS
+  # 付与するアイテム (上から順に付与。インベントリがいっぱいの分は足元にドロップ)
+  #   material: アイテムID (例: DIAMOND, IRON_SWORD, GOLDEN_APPLE)
+  #   amount: 1〜64
+  #   display-name / lore: MiniMessage 記法が使えます (省略可)
+  #   enchantments: エンチャント名: レベル (省略可)
+  items:
+    - material: DIAMOND
+      amount: 3
+      display-name: "<aqua><bold>決闘の報酬</bold></aqua>"
+      lore:
+        - "<gray>決闘に勝利した証</gray>"
+    - material: IRON_SWORD
+      amount: 1
+      display-name: "<gold>勝者の剣</gold>"
+      lore:
+        - "<gray>決闘で勝ち取った一振り</gray>"
+      enchantments:
+        sharpness: 2
+        unbreaking: 1
+
+# 決闘の申請設定
+request:
+  # 申請が自動的に期限切れになるまでの秒数 (5〜3600)
+  timeout-seconds: 60
+
+# チーム戦のチーム名 (最大4チーム。GUI のタブや勝利メッセージに表示されます)
+teams:
+  names:
+    - "赤チーム"
+    - "青チーム"
+    - "緑チーム"
+    - "黄チーム"
+
+# 決闘メニューを開くアイテム「決闘の書」の設定
+menu-item:
+  enabled: true
+  # サーバー参加時に自動で配布する
+  give-on-join: true
+  # アイテムを捨てられないようにする
+  prevent-drop: true
+  material: BOOK
+  name: "<gold><bold>決闘の書</bold></gold>"
+  lore:
+    - "<gray>右クリックで決闘メニューを開く</gray>"
+    - "<gray>プレイヤーに向けて右クリックで1対1の申請</gray>"
+
+# 決闘アリーナの設定
+arena:
+  # true かつ spawns が1つ以上ある場合、決闘開始時に参加者をスポーン地点へ移動します。
+  #   チーム戦 … チームごとに spawns[チーム番号 % スポーン数]
+  #   1対1・バトルロイヤル … 参加者ごとに spawns[参加者番号 % スポーン数]
+  # スポーン地点はゲーム内で /kessen arena add を実行して追加できます。
+  enabled: false
+  spawns: []

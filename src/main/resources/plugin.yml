@@ -1,0 +1,30 @@
+name: KessenManage
+version: '${version}'
+main: dev.kessenmanage.KessenManagePlugin
+api-version: '26.3'
+description: プレイヤー間の決闘（1対1・チーム戦・バトルロイヤル）を管理するプラグイン
+author: KessenManage
+
+commands:
+  kessen:
+    description: 決闘メニューの表示や、決闘の開始・管理を行う
+    usage: /<command> [menu|item|start|team|stop|win|accept|deny|withdraw|status|reload|arena]
+    aliases:
+      - duel
+
+permissions:
+  kessen.duel:
+    description: 決闘メニュー・申請・承認を利用する
+    default: true
+  kessen.start:
+    description: コマンドから決闘を直接開始する
+    default: op
+  kessen.stop:
+    description: 進行中の決闘を中止・裁定する
+    default: op
+  kessen.arena:
+    description: 決闘アリーナのスポーン地点を設定する
+    default: op
+  kessen.admin:
+    description: 設定を再読み込みする
+    default: op
