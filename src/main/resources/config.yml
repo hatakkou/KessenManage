@@ -10,6 +10,7 @@ victory:
   radius: 200
   # 画面中央に表示するタイトル。%winner% は勝者名 (チーム戦ではチーム名) に置き換わります。
   # MiniMessage 記法 (<gold>, <bold> など) が使えます。
+  # 名前が長い場合は描画幅を計算し、はみ出さないよう自動で 2 行表示や末尾の省略に切り替わります。
   title-format: "%winner%の勝利！！"
   # タイトルのサブタイトル。空文字なら非表示。%winner% が使えます。
   subtitle-format: ""

@@ -30,9 +30,8 @@ public final class VictoryAnnouncer {
     public void announceVictory(VictoryOutcome outcome) {
         VictorySettings victory = plugin.settings().victory();
 
-        Component title = victory.title(outcome.winnerName());
-        Component subtitle = victory.subtitle(outcome.winnerName());
-        Title display = Title.title(title, subtitle, victory.times());
+        VictoryTitleLayout layout = VictoryTitleFitter.fit(victory, outcome.winnerName());
+        Title display = Title.title(layout.title(), layout.subtitle(), victory.times());
         Sound sound = victory.sound();
         List<Player> anchors = resolveOnlinePlayers(outcome.anchorIds());
         long radiusSquared = (long) victory.radius() * victory.radius();

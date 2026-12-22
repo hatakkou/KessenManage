@@ -24,6 +24,10 @@ Minecraft Paper 26.3　で決闘を行うプラグインです。
 ## 勝利時の演出
 
 - 画面中央に「○○の勝利！！」のタイトルを表示します (1 対 1・バトルロイヤルでは勝者プレイヤー名、チーム戦では勝利チーム名)。
+- 名前が長くタイトルが画面からはみ出す場合は、Minecraft 標準フォントの描画幅を計算して自動で表示を調整します (最小 GUI 幅 320px 基準、タイトルは 4 倍・サブタイトルは 2 倍表示)。
+  - まず名前をタイトル、残りの文言をサブタイトルにして 2 行表示します (例: 「Player12345」「の勝利！！」)。
+  - 名前が 4 倍表示に収まらない場合は、残りの文言をタイトル、名前をサブタイトルにして 2 行表示します (例: 「の勝利！！」「VeryLongPlayerName」)。
+  - それでも収まらない名前は末尾を「…」で省略します。カスタム書式でも幅に応じて 2 行へ折り返します。
 - 効果音 `ui.toast.challenge_complete` (`minecraft:ui.toast.challenge_complete`) を、タイトルとともに勝利側の生存プレイヤーと同じワールドにいる半径 200 ブロック以内のプレイヤーへ再生します。
 - チャットに「○○が△△に決闘に勝った！」を**全オンラインプレイヤーとコンソール**へ送信します (音声なし)。チーム戦では敗北チーム名が「、」区切りで入ります。
 - 全員が脱落した場合は引き分けとして `victory.draw-format` のメッセージを全員のチャットへ送ります。
@@ -84,13 +88,13 @@ Minecraft Paper 26.3　で決闘を行うプラグインです。
 ## ビルド・起動
 
 - 必要環境: Java 25 (JDK 25) / Gradle 9.9.0 (同梱の Gradle Wrapper を利用できます)
-- ビルド: `.\gradlew.bat build` → `build/libs/KessenManage-1.0.0.jar` が生成されます
-- テスト: `.\gradlew.bat test` (ユニットテスト 31 件)
+- ビルド: `.\gradlew.bat build` → `build/libs/KessenManage-1.1.0.jar` が生成されます
+- テスト: `.\gradlew.bat test` (ユニットテスト 51 件)
 - 開発用サーバー: `.\gradlew.bat runServer` (Paper 26.3 を起動。初回は `run/eula.txt` に `eula=true` の記入が必要です)
-- 本番サーバーへの導入: `KessenManage-1.0.0.jar` を `plugins/` に配置します
+- 本番サーバーへの導入: `KessenManage-1.1.0.jar` を `plugins/` に配置します
 
 
 ## 補足
 
 - `/kessen arena` で設定を保存すると、Bukkit の仕様により `config.yml` のコメントが失われます (設定値は保持されます)。
-- ユニットテストは `KessenSettings` / `TeamParser` / `DuelSession` / `DuelProposal` を対象に 31 件用意しています。
+- ユニットテストは `KessenSettings` / `TeamParser` / `DuelSession` / `DuelProposal` / `VictoryTitleFitter` を対象に 51 件用意しています。
