@@ -33,6 +33,7 @@ Minecraft Paper 26.3　で決闘を行うプラグインです。
 - 全員が脱落した場合は引き分けとして `victory.draw-format` のメッセージを全員のチャットへ送ります。
 - 開始前のカウントダウン (既定 3 秒) 中は、参加者がダメージを受けたり与えたりしません。
 - 脱落判定は死亡または退出です。最後に生存者が残った陣営が勝利します。
+- 決闘中に死亡した場合は、既定でアイテムを保持します (`keep-inventory-on-death: false` でドロップに変更できます)。
 
 ## 報酬 (オプション)
 
@@ -72,6 +73,7 @@ Minecraft Paper 26.3　で決闘を行うプラグインです。
 ## 設定 (`plugins/KessenManage/config.yml`)
 
 - `countdown-seconds`: 開始前のカウントダウン秒数 (0〜60、既定 3)
+- `keep-inventory-on-death`: 決闘中の死亡時にアイテムを保持するか (既定 `true`)
 - `victory.radius`: タイトルと効果音を届ける半径 (既定 200)
 - `victory.title-format` / `subtitle-format`: 画面中央のタイトルとサブタイトル (`%winner%` が使えます)
 - `victory.broadcast-format` / `draw-format`: チャット全体への勝利メッセージ / 引き分けメッセージ (`%winner%` / `%loser%`)
@@ -89,7 +91,7 @@ Minecraft Paper 26.3　で決闘を行うプラグインです。
 
 - 必要環境: Java 25 (JDK 25) / Gradle 9.9.0 (同梱の Gradle Wrapper を利用できます)
 - ビルド: `.\gradlew.bat build` → `build/libs/KessenManage-1.1.0.jar` が生成されます
-- テスト: `.\gradlew.bat test` (ユニットテスト 51 件)
+- テスト: `.\gradlew.bat test` (ユニットテスト 52 件)
 - 開発用サーバー: `.\gradlew.bat runServer` (Paper 26.3 を起動。初回は `run/eula.txt` に `eula=true` の記入が必要です)
 - 本番サーバーへの導入: `KessenManage-1.1.0.jar` を `plugins/` に配置します
 
@@ -97,4 +99,4 @@ Minecraft Paper 26.3　で決闘を行うプラグインです。
 ## 補足
 
 - `/kessen arena` で設定を保存すると、Bukkit の仕様により `config.yml` のコメントが失われます (設定値は保持されます)。
-- ユニットテストは `KessenSettings` / `TeamParser` / `DuelSession` / `DuelProposal` / `VictoryTitleFitter` を対象に 51 件用意しています。
+- ユニットテストは `KessenSettings` / `TeamParser` / `DuelSession` / `DuelProposal` / `VictoryTitleFitter` を対象に 52 件用意しています。
