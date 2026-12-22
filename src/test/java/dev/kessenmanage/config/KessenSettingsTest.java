@@ -54,6 +54,7 @@ class KessenSettingsTest {
         KessenSettings settings = KessenSettings.load(loadBundledConfig(), QUIET_LOGGER);
 
         assertEquals(3, settings.countdownSeconds());
+        assertTrue(settings.keepInventoryOnDeath());
 
         VictorySettings victory = settings.victory();
         assertEquals(200, victory.radius());
@@ -197,6 +198,15 @@ class KessenSettingsTest {
         assertEquals(4, settings.maxTeams());
         assertEquals(Material.BOOK, settings.menuItem().material());
         assertEquals(KessenSettings.DEFAULT_MENU_ITEM_NAME, settings.menuItem().name());
+    }
+
+    @Test
+    void keepInventoryOnDeathCanBeDisabled() {
+        YamlConfiguration config = parse("""
+                keep-inventory-on-death: false
+                """);
+
+        assertFalse(KessenSettings.load(config, QUIET_LOGGER).keepInventoryOnDeath());
     }
 
     @Test

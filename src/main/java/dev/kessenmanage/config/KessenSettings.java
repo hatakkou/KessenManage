@@ -20,6 +20,8 @@ public final class KessenSettings {
     public static final int DEFAULT_COUNTDOWN_SECONDS = 3;
     public static final int MAX_COUNTDOWN_SECONDS = 60;
 
+    public static final boolean DEFAULT_KEEP_INVENTORY_ON_DEATH = true;
+
     public static final int DEFAULT_VICTORY_RADIUS = 200;
     public static final int MAX_VICTORY_RADIUS = 1000;
     public static final String DEFAULT_VICTORY_TITLE = "%winner%の勝利！！";
@@ -51,6 +53,7 @@ public final class KessenSettings {
             "<gray>プレイヤーに向けて右クリックで1対1の申請</gray>");
 
     private final int countdownSeconds;
+    private final boolean keepInventoryOnDeath;
     private final VictorySettings victory;
     private final RewardSettings reward;
     private final int requestTimeoutSeconds;
@@ -61,6 +64,7 @@ public final class KessenSettings {
 
     private KessenSettings(
             int countdownSeconds,
+            boolean keepInventoryOnDeath,
             VictorySettings victory,
             RewardSettings reward,
             int requestTimeoutSeconds,
@@ -70,6 +74,7 @@ public final class KessenSettings {
             List<ArenaSpawn> arenaSpawns
     ) {
         this.countdownSeconds = countdownSeconds;
+        this.keepInventoryOnDeath = keepInventoryOnDeath;
         this.victory = Objects.requireNonNull(victory, "victory");
         this.reward = Objects.requireNonNull(reward, "reward");
         this.requestTimeoutSeconds = requestTimeoutSeconds;
@@ -89,6 +94,8 @@ public final class KessenSettings {
 
         int countdownSeconds = readInt(
                 config, "countdown-seconds", DEFAULT_COUNTDOWN_SECONDS, 0, MAX_COUNTDOWN_SECONDS, logger);
+        boolean keepInventoryOnDeath = config.getBoolean(
+                "keep-inventory-on-death", DEFAULT_KEEP_INVENTORY_ON_DEATH);
         VictorySettings victory = loadVictory(config, logger);
         RewardSettings reward = loadReward(config, logger);
         int requestTimeoutSeconds = readInt(
@@ -112,6 +119,7 @@ public final class KessenSettings {
 
         return new KessenSettings(
                 countdownSeconds,
+                keepInventoryOnDeath,
                 victory,
                 reward,
                 requestTimeoutSeconds,
@@ -533,6 +541,10 @@ public final class KessenSettings {
 
     public int countdownSeconds() {
         return countdownSeconds;
+    }
+
+    public boolean keepInventoryOnDeath() {
+        return keepInventoryOnDeath;
     }
 
     public VictorySettings victory() {

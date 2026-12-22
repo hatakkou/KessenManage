@@ -26,7 +26,13 @@ public final class DuelListener implements Listener {
 
     @EventHandler
     public void onPlayerDeath(PlayerDeathEvent event) {
-        plugin.duels().handleDeath(event.getEntity());
+        Player player = event.getEntity();
+        if (plugin.settings().keepInventoryOnDeath()
+                && plugin.duels().isParticipant(player.getUniqueId())) {
+            event.setKeepInventory(true);
+            event.getDrops().clear();
+        }
+        plugin.duels().handleDeath(player);
     }
 
     @EventHandler
