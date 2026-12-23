@@ -1,11 +1,13 @@
 package dev.kessenmanage;
 
 import dev.kessenmanage.announce.VictoryAnnouncer;
+import dev.kessenmanage.clear.RangeClearManager;
 import dev.kessenmanage.command.KessenCommand;
 import dev.kessenmanage.config.ArenaSpawn;
 import dev.kessenmanage.config.KessenSettings;
 import dev.kessenmanage.duel.DuelManager;
 import dev.kessenmanage.item.MenuItemFactory;
+import dev.kessenmanage.listener.ClearListener;
 import dev.kessenmanage.listener.DuelListener;
 import dev.kessenmanage.listener.MenuItemListener;
 import dev.kessenmanage.listener.MenuListener;
@@ -33,6 +35,7 @@ public final class KessenManagePlugin extends JavaPlugin {
     private RewardService rewards;
     private MenuManager menus;
     private MenuItemFactory items;
+    private RangeClearManager clear;
 
     @Override
     public void onEnable() {
@@ -45,6 +48,7 @@ public final class KessenManagePlugin extends JavaPlugin {
         this.rewards = new RewardService(this);
         this.menus = new MenuManager(this);
         this.items = new MenuItemFactory(this);
+        this.clear = new RangeClearManager(this);
 
         PluginCommand pluginCommand = getCommand("kessen");
         if (pluginCommand == null) {
@@ -60,6 +64,7 @@ public final class KessenManagePlugin extends JavaPlugin {
         pluginManager.registerEvents(new MenuListener(), this);
         pluginManager.registerEvents(new DuelListener(this), this);
         pluginManager.registerEvents(new MenuItemListener(this), this);
+        pluginManager.registerEvents(new ClearListener(this), this);
 
         getLogger().info("KessenManage を有効化しました。");
     }
@@ -71,6 +76,9 @@ public final class KessenManagePlugin extends JavaPlugin {
         }
         if (proposals != null) {
             proposals.clear();
+        }
+        if (clear != null) {
+            clear.shutdown();
         }
     }
 
@@ -112,6 +120,10 @@ public final class KessenManagePlugin extends JavaPlugin {
 
     public MenuItemFactory items() {
         return items;
+    }
+
+    public RangeClearManager clear() {
+        return clear;
     }
 
     /**

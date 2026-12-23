@@ -52,6 +52,22 @@ Minecraft Paper 26.3　で決闘を行うプラグインです。
 - 決闘開始時に、陣営ごとに `arena.spawns[陣営番号 % 登録スポーン数]` へテレポートします
 - `/kessen arena list` で一覧、`/kessen arena disable` で無効化、`/kessen arena clear` で全削除
 
+## 範囲消去 (マーカーエリア)
+
+`config.yml` の `clear.marker-material` (既定 `GOLD_BLOCK`) のブロックを地面などに置くと、そのブロック1個1個がエリアの柱になります。
+
+1. 消したい範囲の底面にマーカーブロックを隙間なく繋がるように並べる
+2. いずれかのマーカーを視線で狙って `/kessen clear register <エリア名>` を実行 (最大 100 ブロック先、最大 4096 マーカー)
+   - 繋がっているマーカーブロックがまとめて1エリアとして登録され、`plugins/KessenManage/clear-areas.yml` に保存されます
+3. `/kessen clear <エリア名>` で、各マーカーの位置からワールド最大高さまでを空気に置き換えます
+   - マーカー自身も空気になります (エリア情報はファイルに残るので繰り返し実行できます)
+   - 処理は `clear.blocks-per-tick` 個ずつティック分割され、実行者に進捗が表示されます
+4. 残したいブロックは `/kessen clear exception` で例外指定モードに入り、**右クリックで追加・左クリックで解除**します
+   - クリックしたブロックが登録済みエリアの対象範囲に属している場合、そのエリアの例外として保存されます
+   - 例外はエリアごとに `clear-areas.yml` に保存され、次回以降の消去でも自動的に残ります
+   - もう一度 `/kessen clear exception` を実行するかログアウトするとモード終了
+5. `/kessen clear list` で登録エリア一覧、`/kessen clear delete <エリア名>` で削除
+
 ## コマンド一覧
 
 エイリアス: `/duel` (`/kessen` と同じ)
@@ -70,6 +86,10 @@ Minecraft Paper 26.3　で決闘を行うプラグインです。
 | `/kessen withdraw <ID>` | 自分が申請者なら取り下げ | `kessen.duel` (全員) |
 | `/kessen status` | 現在の決闘状況と承認待ち申請を表示 | `kessen.duel` (全員) |
 | `/kessen arena <add\|clear\|enable\|disable\|list>` | アリーナ設定 | `kessen.arena` (OP) |
+| `/kessen clear register <エリア名>` | 視線先のマーカーと繋がるマーカー群をエリアとして登録 | `kessen.clear` (OP) |
+| `/kessen clear <エリア名>` | 登録済みエリアを例外以外空気に消去 | `kessen.clear` (OP) |
+| `/kessen clear exception` | 例外指定モードの開始/終了 (右クリック追加・左クリック解除) | `kessen.clear` (OP) |
+| `/kessen clear list` / `/kessen clear delete <エリア名>` | 登録エリア一覧 / 削除 | `kessen.clear` (OP) |
 | `/kessen reload` | `config.yml` を再読み込み | `kessen.admin` (OP) |
 
 ## 設定 (`plugins/KessenManage/config.yml`)
@@ -86,6 +106,10 @@ Minecraft Paper 26.3　で決闘を行うプラグインです。
 - `teams.names`: チーム名 (最大 4 件)
 - `menu-item.*`: 「決闘の書」の有効/無効、参加時配布、ドロップ禁止、素材、名前、説明文
 - `arena.*`: アリーナの有効/無効とスポーン地点
+- `clear.marker-material`: エリアの柱として使うマーカーブロック (既定 `GOLD_BLOCK`)
+- `clear.blocks-per-tick`: 1ティックあたりに空気へ置き換える最大ブロック数 (既定 2000)
+
+マーカーエリアと例外のデータは `plugins/KessenManage/clear-areas.yml` に保存されます。
 
 書式には MiniMessage 記法 (`<gold>`, `<bold>` など) が使えます。`%winner%` / `%loser%` に置き換わる値はタグとして解釈されません。設定値が欠けている・不正な場合は警告ログを出し、安全な既定値で動作します。
 
@@ -93,12 +117,12 @@ Minecraft Paper 26.3　で決闘を行うプラグインです。
 
 - 必要環境: Java 25 (JDK 25) / Gradle 9.9.0 (同梱の Gradle Wrapper を利用できます)
 - ビルド: `.\gradlew.bat build` → `build/libs/KessenManage-1.1.0.jar` が生成されます
-- テスト: `.\gradlew.bat test` (ユニットテスト 52 件)
+- テスト: `.\gradlew.bat test` (ユニットテスト 56 件)
 - 開発用サーバー: `.\gradlew.bat runServer` (Paper 26.3 を起動。初回は `run/eula.txt` に `eula=true` の記入が必要です)
 - 本番サーバーへの導入: `KessenManage-1.1.0.jar` を `plugins/` に配置します
 
 
 ## 補足
 
-- `/kessen arena` で設定を保存すると、Bukkit の仕様により `config.yml` のコメントが失われます (設定値は保持されます)。
-- ユニットテストは `KessenSettings` / `TeamParser` / `DuelSession` / `DuelProposal` / `VictoryTitleFitter` を対象に 52 件用意しています。
+- `/kessen arena` で設定を保存すると、Bukkit の仕様により `config.yml` のコメントが失われます (設定値は保持されます)。マーカーエリア機能は別ファイル `clear-areas.yml` に保存するため、`config.yml` のコメントは失われません。
+- ユニットテストは `KessenSettings` / `TeamParser` / `DuelSession` / `DuelProposal` / `VictoryTitleFitter` / `ClearArea` を対象に 56 件用意しています。

@@ -33,6 +33,7 @@ public final class KessenCommand implements CommandExecutor, TabCompleter {
     private static final String PERMISSION_START = "kessen.start";
     private static final String PERMISSION_STOP = "kessen.stop";
     private static final String PERMISSION_ARENA = "kessen.arena";
+    private static final String PERMISSION_CLEAR = "kessen.clear";
     private static final String PERMISSION_ADMIN = "kessen.admin";
 
     private final KessenManagePlugin plugin;
@@ -60,6 +61,7 @@ public final class KessenCommand implements CommandExecutor, TabCompleter {
             case "status" -> handleStatus(sender);
             case "reload" -> handleReload(sender);
             case "arena" -> handleArena(sender, args);
+            case "clear" -> handleClear(sender, args);
             default -> {
                 sendUsage(sender, label);
                 yield true;
@@ -400,6 +402,67 @@ public final class KessenCommand implements CommandExecutor, TabCompleter {
         return true;
     }
 
+    private boolean handleClear(CommandSender sender, String[] args) {
+        if (!requirePermission(sender, PERMISSION_CLEAR)) {
+            return true;
+        }
+        if (args.length < 2) {
+            reply(sender, "使い方: /kessen clear <register <エリア名>|delete <エリア名>|exception|list|エリア名>",
+                    NamedTextColor.YELLOW);
+            return true;
+        }
+        String action = args[1].toLowerCase(Locale.ROOT);
+        switch (action) {
+            case "register" -> {
+                if (args.length != 3) {
+                    reply(sender, "使い方: /kessen clear register <エリア名>", NamedTextColor.YELLOW);
+                    return true;
+                }
+                if (!(sender instanceof Player player)) {
+                    reply(sender, "この操作はプレイヤーのみ実行できます。", NamedTextColor.RED);
+                    return true;
+                }
+                replyResult(sender, plugin.clear().registerArea(player, args[2]));
+            }
+            case "delete" -> {
+                if (args.length != 3) {
+                    reply(sender, "使い方: /kessen clear delete <エリア名>", NamedTextColor.YELLOW);
+                    return true;
+                }
+                replyResult(sender, plugin.clear().deleteArea(args[2]));
+            }
+            case "exception" -> {
+                if (args.length != 2) {
+                    reply(sender, "使い方: /kessen clear exception", NamedTextColor.YELLOW);
+                    return true;
+                }
+                if (!(sender instanceof Player player)) {
+                    reply(sender, "この操作はプレイヤーのみ実行できます。", NamedTextColor.RED);
+                    return true;
+                }
+                replyResult(sender, plugin.clear().toggleExceptionMode(player));
+            }
+            case "list" -> {
+                if (args.length != 2) {
+                    reply(sender, "使い方: /kessen clear list", NamedTextColor.YELLOW);
+                    return true;
+                }
+                reply(sender, "【登録エリア一覧】", NamedTextColor.GOLD);
+                for (String line : plugin.clear().areaListLines()) {
+                    reply(sender, line, NamedTextColor.WHITE);
+                }
+            }
+            default -> {
+                if (args.length != 2) {
+                    reply(sender, "使い方: /kessen clear <エリア名>", NamedTextColor.YELLOW);
+                    return true;
+                }
+                replyResult(sender, plugin.clear().clearArea(sender, args[1]));
+            }
+        }
+        return true;
+    }
+
     private static String formatCoord(double value) {
         return String.format(Locale.ROOT, "%.1f", value);
     }
@@ -432,6 +495,8 @@ public final class KessenCommand implements CommandExecutor, TabCompleter {
                 NamedTextColor.WHITE);
         reply(sender, "/" + label + " status - 決闘の状況を表示", NamedTextColor.WHITE);
         reply(sender, "/" + label + " arena <add|clear|enable|disable|list> - アリーナ設定", NamedTextColor.WHITE);
+        reply(sender, "/" + label + " clear <エリア名> - 登録済みエリアを空気で消去 (register/delete/exception/list)",
+                NamedTextColor.WHITE);
         reply(sender, "/" + label + " reload - 設定を再読み込み", NamedTextColor.WHITE);
     }
 
@@ -479,6 +544,17 @@ public final class KessenCommand implements CommandExecutor, TabCompleter {
                 }
                 return List.of();
             }
+            case "clear" -> {
+                if (args.length == 2) {
+                    List<String> options = new ArrayList<>(List.of("register", "delete", "exception", "list"));
+                    options.addAll(plugin.clear().areaNames());
+                    return filter(options, current);
+                }
+                if (args.length == 3 && args[1].equalsIgnoreCase("delete")) {
+                    return filter(plugin.clear().areaNames(), current);
+                }
+                return List.of();
+            }
             default -> {
                 return List.of();
             }
@@ -498,6 +574,9 @@ public final class KessenCommand implements CommandExecutor, TabCompleter {
         }
         if (sender.hasPermission(PERMISSION_ARENA)) {
             options.add("arena");
+        }
+        if (sender.hasPermission(PERMISSION_CLEAR)) {
+            options.add("clear");
         }
         if (sender.hasPermission(PERMISSION_ADMIN)) {
             options.add("reload");

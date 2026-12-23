@@ -8,7 +8,7 @@ author: KessenManage
 commands:
   kessen:
     description: 決闘メニューの表示や、決闘の開始・管理を行う
-    usage: /<command> [menu|item [player]|start|team|stop|win|accept|deny|withdraw|status|reload|arena]
+    usage: /<command> [menu|item [player]|start|team|stop|win|accept|deny|withdraw|status|reload|arena|clear]
     aliases:
       - duel
 
@@ -27,6 +27,9 @@ permissions:
     default: op
   kessen.arena:
     description: 決闘アリーナのスポーン地点を設定する
+    default: op
+  kessen.clear:
+    description: マーカーで登録したエリアを空気で消去する
     default: op
   kessen.admin:
     description: 設定を再読み込みする

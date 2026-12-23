@@ -101,6 +101,10 @@ class KessenSettingsTest {
 
         assertFalse(settings.arenaEnabled());
         assertTrue(settings.arenaSpawns().isEmpty());
+
+        ClearSettings clear = settings.clear();
+        assertEquals(Material.GOLD_BLOCK, clear.markerMaterial());
+        assertEquals(2000, clear.blocksPerTick());
     }
 
     @Test
@@ -178,6 +182,9 @@ class KessenSettingsTest {
                 menu-item:
                   material: "NOT_A_REAL_ITEM_XYZ"
                   name: ""
+                clear:
+                  marker-material: "NOT_A_REAL_BLOCK_XYZ"
+                  blocks-per-tick: 0
                 """);
 
         KessenSettings settings = KessenSettings.load(config, QUIET_LOGGER);
@@ -198,6 +205,27 @@ class KessenSettingsTest {
         assertEquals(4, settings.maxTeams());
         assertEquals(Material.BOOK, settings.menuItem().material());
         assertEquals(KessenSettings.DEFAULT_MENU_ITEM_NAME, settings.menuItem().name());
+        assertEquals(KessenSettings.DEFAULT_CLEAR_MARKER_MATERIAL, settings.clear().markerMaterial());
+        assertEquals(KessenSettings.DEFAULT_CLEAR_BLOCKS_PER_TICK, settings.clear().blocksPerTick());
+    }
+
+    @Test
+    void clearSettingsUseCustomValuesAndRejectNonBlockMaterial() {
+        YamlConfiguration custom = parse("""
+                clear:
+                  marker-material: RED_WOOL
+                  blocks-per-tick: 500
+                """);
+        ClearSettings parsed = KessenSettings.load(custom, QUIET_LOGGER).clear();
+        assertEquals(Material.RED_WOOL, parsed.markerMaterial());
+        assertEquals(500, parsed.blocksPerTick());
+
+        YamlConfiguration nonBlock = parse("""
+                clear:
+                  marker-material: AIR
+                """);
+        assertEquals(KessenSettings.DEFAULT_CLEAR_MARKER_MATERIAL,
+                KessenSettings.load(nonBlock, QUIET_LOGGER).clear().markerMaterial());
     }
 
     @Test

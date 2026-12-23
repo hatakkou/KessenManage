@@ -52,6 +52,10 @@ public final class KessenSettings {
             "<gray>右クリックで決闘メニューを開く</gray>",
             "<gray>プレイヤーに向けて右クリックで1対1の申請</gray>");
 
+    public static final Material DEFAULT_CLEAR_MARKER_MATERIAL = Material.GOLD_BLOCK;
+    public static final int DEFAULT_CLEAR_BLOCKS_PER_TICK = 2000;
+    public static final int MAX_CLEAR_BLOCKS_PER_TICK = 50000;
+
     private final int countdownSeconds;
     private final boolean keepInventoryOnDeath;
     private final VictorySettings victory;
@@ -61,6 +65,7 @@ public final class KessenSettings {
     private final MenuItemSettings menuItem;
     private final boolean arenaEnabled;
     private final List<ArenaSpawn> arenaSpawns;
+    private final ClearSettings clear;
 
     private KessenSettings(
             int countdownSeconds,
@@ -71,7 +76,8 @@ public final class KessenSettings {
             List<String> teamNames,
             MenuItemSettings menuItem,
             boolean arenaEnabled,
-            List<ArenaSpawn> arenaSpawns
+            List<ArenaSpawn> arenaSpawns,
+            ClearSettings clear
     ) {
         this.countdownSeconds = countdownSeconds;
         this.keepInventoryOnDeath = keepInventoryOnDeath;
@@ -82,6 +88,7 @@ public final class KessenSettings {
         this.menuItem = Objects.requireNonNull(menuItem, "menuItem");
         this.arenaEnabled = arenaEnabled;
         this.arenaSpawns = List.copyOf(arenaSpawns);
+        this.clear = Objects.requireNonNull(clear, "clear");
     }
 
     /**
@@ -109,6 +116,7 @@ public final class KessenSettings {
         MenuItemSettings menuItem = loadMenuItem(config, logger);
         boolean arenaEnabled = config.getBoolean("arena.enabled", false);
         List<ArenaSpawn> arenaSpawns = loadArenaSpawns(config, logger);
+        ClearSettings clear = loadClear(config, logger);
 
         if (reward.enabled() && reward.items().isEmpty()) {
             logger.warning("reward.enabled が true ですが、有効な報酬アイテムが設定されていません。");
@@ -126,7 +134,8 @@ public final class KessenSettings {
                 teamNames,
                 menuItem,
                 arenaEnabled,
-                arenaSpawns);
+                arenaSpawns,
+                clear);
     }
 
     private static VictorySettings loadVictory(ConfigurationSection config, Logger logger) {
@@ -227,6 +236,25 @@ public final class KessenSettings {
         }
         try {
             return material.isItem();
+        } catch (IllegalStateException | LinkageError ex) {
+            return true;
+        }
+    }
+
+    /**
+     * 設定で指定された Material が設置可能なブロックとして使えるかを判定する。
+     * サーバー起動前の単体テストではレジストリが存在しないため、
+     * その場合は名前で解決できた時点で有効とみなす。
+     */
+    private static boolean isValidBlockMaterial(Material material) {
+        if (material == null
+                || material == Material.AIR
+                || material == Material.CAVE_AIR
+                || material == Material.VOID_AIR) {
+            return false;
+        }
+        try {
+            return material.isBlock();
         } catch (IllegalStateException | LinkageError ex) {
             return true;
         }
@@ -422,6 +450,28 @@ public final class KessenSettings {
         return new MenuItemSettings(enabled, giveOnJoin, preventDrop, material, name, List.copyOf(lore));
     }
 
+    private static ClearSettings loadClear(ConfigurationSection config, Logger logger) {
+        Material markerMaterial = DEFAULT_CLEAR_MARKER_MATERIAL;
+        String rawMaterial = config.getString("clear.marker-material");
+        if (rawMaterial != null && !rawMaterial.isBlank()) {
+            Material matched = Material.matchMaterial(rawMaterial.trim());
+            if (!isValidBlockMaterial(matched)) {
+                logger.warning("clear.marker-material が不正なブロック (\"" + rawMaterial
+                        + "\") のため、" + DEFAULT_CLEAR_MARKER_MATERIAL.name() + " を使用します。");
+            } else {
+                markerMaterial = matched;
+            }
+        }
+        int blocksPerTick = readInt(
+                config,
+                "clear.blocks-per-tick",
+                DEFAULT_CLEAR_BLOCKS_PER_TICK,
+                1,
+                MAX_CLEAR_BLOCKS_PER_TICK,
+                logger);
+        return new ClearSettings(markerMaterial, blocksPerTick);
+    }
+
     private static List<ArenaSpawn> loadArenaSpawns(ConfigurationSection config, Logger logger) {
         if (!config.isList("arena.spawns")) {
             if (config.contains("arena.spawns")) {
@@ -577,5 +627,9 @@ public final class KessenSettings {
 
     public List<ArenaSpawn> arenaSpawns() {
         return arenaSpawns;
+    }
+
+    public ClearSettings clear() {
+        return clear;
     }
 }
