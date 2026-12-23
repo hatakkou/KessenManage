@@ -21,6 +21,7 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 
 /**
@@ -28,6 +29,7 @@ import org.bukkit.entity.Player;
  */
 public final class KessenCommand implements CommandExecutor, TabCompleter {
     private static final String PERMISSION_DUEL = "kessen.duel";
+    private static final String PERMISSION_ITEM = "kessen.item";
     private static final String PERMISSION_START = "kessen.start";
     private static final String PERMISSION_STOP = "kessen.stop";
     private static final String PERMISSION_ARENA = "kessen.arena";
@@ -47,7 +49,7 @@ public final class KessenCommand implements CommandExecutor, TabCompleter {
         String sub = args[0].toLowerCase(Locale.ROOT);
         return switch (sub) {
             case "menu" -> handleMenu(sender);
-            case "item" -> handleItem(sender);
+            case "item" -> handleItem(sender, args);
             case "start" -> handleStart(sender, args);
             case "team" -> handleTeam(sender, args);
             case "stop" -> handleStop(sender);
@@ -78,21 +80,78 @@ public final class KessenCommand implements CommandExecutor, TabCompleter {
         return true;
     }
 
-    private boolean handleItem(CommandSender sender) {
-        if (!(sender instanceof Player player)) {
-            reply(sender, "このコマンドはプレイヤーのみ実行できます。", NamedTextColor.RED);
+    private boolean handleItem(CommandSender sender, String[] args) {
+        if (args.length > 2) {
+            reply(sender, "使い方: /kessen item [プレイヤー|セレクタ]", NamedTextColor.YELLOW);
             return true;
         }
-        if (!player.hasPermission(PERMISSION_DUEL)) {
-            reply(sender, "このコマンドを実行する権限がありません。", NamedTextColor.RED);
+        if (args.length == 1) {
+            if (!(sender instanceof Player player)) {
+                reply(sender, "このコマンドはプレイヤーのみ実行できます。対象を指定する場合は "
+                        + "/kessen item <プレイヤー|セレクタ> を使用してください。", NamedTextColor.RED);
+                return true;
+            }
+            if (!requirePermission(sender, PERMISSION_DUEL)) {
+                return true;
+            }
+            if (!plugin.settings().menuItem().enabled()) {
+                reply(sender, "メニューアイテム機能は config.yml で無効になっています。", NamedTextColor.RED);
+                return true;
+            }
+            plugin.items().give(player, true);
+            return true;
+        }
+        if (!requirePermission(sender, PERMISSION_ITEM)) {
             return true;
         }
         if (!plugin.settings().menuItem().enabled()) {
             reply(sender, "メニューアイテム機能は config.yml で無効になっています。", NamedTextColor.RED);
             return true;
         }
-        plugin.items().give(player, true);
+        String targetArg = args[1];
+        List<Player> targets;
+        try {
+            targets = resolveItemTargets(sender, targetArg);
+        } catch (IllegalArgumentException exception) {
+            reply(sender, "対象の指定が正しくありません: " + targetArg, NamedTextColor.RED);
+            return true;
+        }
+        if (targets.isEmpty()) {
+            reply(sender, "対象のプレイヤーが見つかりません: " + targetArg, NamedTextColor.RED);
+            return true;
+        }
+        List<String> givenTo = new ArrayList<>();
+        for (Player target : targets) {
+            if (plugin.items().give(target, true)) {
+                givenTo.add(target.getName());
+            }
+        }
+        if (givenTo.isEmpty()) {
+            reply(sender, "対象のプレイヤーはすでに決闘の書を持っています。", NamedTextColor.YELLOW);
+        } else {
+            reply(sender, "決闘の書を " + String.join("、", givenTo) + " に渡しました。", NamedTextColor.GREEN);
+        }
         return true;
+    }
+
+    /**
+     * 対象指定（プレイヤー名または @p/@a/@r/@s などのセレクタ）から付与対象のプレイヤーを解決する。
+     */
+    private static List<Player> resolveItemTargets(CommandSender sender, String target) {
+        List<Player> targets = new ArrayList<>();
+        if (!target.startsWith("@")) {
+            Player player = Bukkit.getPlayerExact(target);
+            if (player != null) {
+                targets.add(player);
+            }
+            return targets;
+        }
+        for (Entity entity : Bukkit.selectEntities(sender, target)) {
+            if (entity instanceof Player player && player.isOnline() && !targets.contains(player)) {
+                targets.add(player);
+            }
+        }
+        return targets;
     }
 
     private boolean handleStart(CommandSender sender, String[] args) {
@@ -364,7 +423,7 @@ public final class KessenCommand implements CommandExecutor, TabCompleter {
     private static void sendUsage(CommandSender sender, String label) {
         reply(sender, "【KessenManage コマンド一覧】", NamedTextColor.GOLD);
         reply(sender, "/" + label + " menu - 決闘メニューを開く", NamedTextColor.WHITE);
-        reply(sender, "/" + label + " item - 決闘の書を受け取る", NamedTextColor.WHITE);
+        reply(sender, "/" + label + " item [player] - 決闘の書を受け取る / 指定したプレイヤーに渡す", NamedTextColor.WHITE);
         reply(sender, "/" + label + " start <players...> - バトルロイヤルを開始", NamedTextColor.WHITE);
         reply(sender, "/" + label + " team <players...> vs <players...> [vs ...] - チーム戦を開始", NamedTextColor.WHITE);
         reply(sender, "/" + label + " stop - 進行中の決闘を中止", NamedTextColor.WHITE);
@@ -385,6 +444,14 @@ public final class KessenCommand implements CommandExecutor, TabCompleter {
         String sub = args[0].toLowerCase(Locale.ROOT);
         String current = args[args.length - 1];
         switch (sub) {
+            case "item" -> {
+                if (args.length == 2 && sender.hasPermission(PERMISSION_ITEM)) {
+                    List<String> options = new ArrayList<>(onlinePlayerNames());
+                    options.addAll(List.of("@p", "@a", "@r", "@s"));
+                    return filter(options, current);
+                }
+                return List.of();
+            }
             case "start" -> {
                 return filter(onlinePlayerNames(), current);
             }

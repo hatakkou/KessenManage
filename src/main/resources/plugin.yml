@@ -8,7 +8,7 @@ author: KessenManage
 commands:
   kessen:
     description: 決闘メニューの表示や、決闘の開始・管理を行う
-    usage: /<command> [menu|item|start|team|stop|win|accept|deny|withdraw|status|reload|arena]
+    usage: /<command> [menu|item [player]|start|team|stop|win|accept|deny|withdraw|status|reload|arena]
     aliases:
       - duel
 
@@ -16,6 +16,9 @@ permissions:
   kessen.duel:
     description: 決闘メニュー・申請・承認を利用する
     default: true
+  kessen.item:
+    description: コマンドで指定したプレイヤーに決闘の書を付与する
+    default: op
   kessen.start:
     description: コマンドから決闘を直接開始する
     default: op

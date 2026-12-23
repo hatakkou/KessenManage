@@ -17,6 +17,7 @@ Minecraft Paper 26.3　で決闘を行うプラグインです。
 
 ### 2. コマンドから (OP 権限)
 
+- `/kessen item <プレイヤー|セレクタ>` — 指定したプレイヤーに「決闘の書」を付与 (例: `/kessen item @p`、`/kessen item @a`、`/kessen item Steve`)。コマンドブロックやコンソールからも実行できます
 - `/kessen start <プレイヤー1> <プレイヤー2> [プレイヤー3 ...]` — 指定した全員が敵同士のバトルロイヤルを即開始 (2 人なら 1 対 1)
 - `/kessen team <プレイヤー...> vs <プレイヤー...> [vs ...]` — `vs` 区切りでチームを指定してチーム戦を即開始 (最大 4 チーム)
 - 進行中の決闘は `/kessen stop` で中止、`/kessen win <プレイヤー>` で指定プレイヤーの勝利として終了できます
@@ -59,6 +60,7 @@ Minecraft Paper 26.3　で決闘を行うプラグインです。
 | --- | --- | --- |
 | `/kessen` または `/kessen menu` | 決闘メニューを開く | `kessen.duel` (全員) |
 | `/kessen item` | 「決闘の書」を受け取る | `kessen.duel` (全員) |
+| `/kessen item <プレイヤー\|セレクタ>` | 「決闘の書」を指定したプレイヤーに付与 (`@p` / `@a` / `@r` / `@s` やプレイヤー名。コマンドブロック・コンソールからも可) | `kessen.item` (OP) |
 | `/kessen start <players...>` | バトルロイヤルを開始 | `kessen.start` (OP) |
 | `/kessen team <players...> vs <players...> [vs ...]` | チーム戦を開始 | `kessen.start` (OP) |
 | `/kessen stop` | 進行中の決闘を中止 | `kessen.stop` (OP) |
