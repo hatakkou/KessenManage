@@ -83,21 +83,21 @@ class VictoryTitleFitterTest {
     }
 
     @Test
-    void longNameUsesHeadingAsTitleAndNameAsSubtitle() {
+    void longNameShrinksWholeTitleToSubtitle() {
         VictoryTitleLayout layout = VictoryTitleFitter.fit(defaultVictory(), "ABCDEFGHIJKLMNOP");
 
-        assertEquals("の勝利！！", plain(layout.title()));
-        assertEquals("ABCDEFGHIJKLMNOP", plain(layout.subtitle()));
+        assertEquals(Component.empty(), layout.title());
+        assertEquals("ABCDEFGHIJKLMNOPの勝利！！", plain(layout.subtitle()));
         assertFits(layout);
     }
 
     @Test
-    void bedrockStyleLongNameWithDotPrefixFitsOnSubtitle() {
+    void bedrockStyleLongNameShrinksWholeTitleToSubtitle() {
         String name = ".ABCDEFGHIJKLMNOP";
         VictoryTitleLayout layout = VictoryTitleFitter.fit(defaultVictory(), name);
 
-        assertEquals("の勝利！！", plain(layout.title()));
-        assertEquals(name, plain(layout.subtitle()));
+        assertEquals(Component.empty(), layout.title());
+        assertEquals(name + "の勝利！！", plain(layout.subtitle()));
         assertFits(layout);
     }
 
@@ -111,12 +111,12 @@ class VictoryTitleFitterTest {
     }
 
     @Test
-    void longJapaneseNameUsesHeadingTitleAndNameSubtitle() {
+    void longJapaneseNameShrinksWholeTitleToSubtitle() {
         String name = "決闘大好き決闘太郎";
         VictoryTitleLayout layout = VictoryTitleFitter.fit(defaultVictory(), name);
 
-        assertEquals("の勝利！！", plain(layout.title()));
-        assertEquals(name, plain(layout.subtitle()));
+        assertEquals(Component.empty(), layout.title());
+        assertEquals(name + "の勝利！！", plain(layout.subtitle()));
         assertFits(layout);
     }
 
@@ -156,11 +156,11 @@ class VictoryTitleFitterTest {
         assertFits(titleCase);
 
         VictoryTitleLayout subtitleCase = VictoryTitleFitter.fit(victory, "ABCDEFGHIJKLMNOP");
-        assertEquals("の勝利！！", plain(subtitleCase.title()));
-        assertEquals("ABCDEFGHIJKLMNOP", plain(subtitleCase.subtitle()));
+        assertEquals("", plain(subtitleCase.title()));
+        assertEquals("ABCDEFGHIJKLMNOPの勝利！！", plain(subtitleCase.subtitle()));
         assertTrue(TitleText.flatten(subtitleCase.subtitle()).stream()
-                .filter(run -> !run.text().isEmpty())
-                .allMatch(run -> NamedTextColor.GREEN.equals(run.style().color())));
+                .anyMatch(run -> NamedTextColor.GREEN.equals(run.style().color())
+                        && run.text().equals("ABCDEFGHIJKLMNOP")));
         assertFits(subtitleCase);
     }
 
@@ -169,20 +169,20 @@ class VictoryTitleFitterTest {
         String name = "<red>Alice</red>";
         VictoryTitleLayout layout = VictoryTitleFitter.fit(defaultVictory(), name);
 
-        assertEquals("の勝利！！", plain(layout.title()));
-        assertEquals(name, plain(layout.subtitle()));
+        assertEquals(Component.empty(), layout.title());
+        assertEquals(name + "の勝利！！", plain(layout.subtitle()));
         assertTrue(TitleText.flatten(layout.subtitle()).stream()
                 .allMatch(run -> !NamedTextColor.RED.equals(run.style().color())));
         assertFits(layout);
     }
 
     @Test
-    void customPrefixTemplateKeepsHeadingAboveName() {
+    void customPrefixTemplateShrinksLongCombinedTitle() {
         VictorySettings victory = victory("優勝：%winner%", "");
         VictoryTitleLayout layout = VictoryTitleFitter.fit(victory, "ABCDEFGHIJKLMNOP");
 
-        assertEquals("優勝：", plain(layout.title()));
-        assertEquals("ABCDEFGHIJKLMNOP", plain(layout.subtitle()));
+        assertEquals(Component.empty(), layout.title());
+        assertEquals("優勝：ABCDEFGHIJKLMNOP", plain(layout.subtitle()));
         assertFits(layout);
     }
 
@@ -238,8 +238,8 @@ class VictoryTitleFitterTest {
         assertFits(medium);
 
         VictoryTitleLayout longName = VictoryTitleFitter.fit(victory, "ABCDEFGHIJKLMNOP");
-        assertEquals("の勝利！！", plain(longName.title()));
-        assertEquals("ABCDEFGHIJKLMNOP MVP", plain(longName.subtitle()));
+        assertEquals("", plain(longName.title()));
+        assertEquals("ABCDEFGHIJKLMNOPの勝利！！", plain(longName.subtitle()));
         assertFits(longName);
     }
 
@@ -249,8 +249,8 @@ class VictoryTitleFitterTest {
         VictorySettings victory = victory(DEFAULT_TITLE, "<gray>%s</gray>".formatted(longSubtitle));
 
         VictoryTitleLayout longName = VictoryTitleFitter.fit(victory, "ABCDEFGHIJKLMNOP");
-        assertEquals("の勝利！！", plain(longName.title()));
-        assertEquals("ABCDEFGHIJKLMNOP", plain(longName.subtitle()));
+        assertEquals("", plain(longName.title()));
+        assertEquals("ABCDEFGHIJKLMNOPの勝利！！", plain(longName.subtitle()));
         assertFits(longName);
 
         VictoryTitleLayout medium = VictoryTitleFitter.fit(victory, "Player12345");

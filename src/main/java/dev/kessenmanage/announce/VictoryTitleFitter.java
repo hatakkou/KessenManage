@@ -15,6 +15,7 @@ import net.kyori.adventure.text.Component;
  * <ol>
  *   <li>設定どおりのタイトル＋サブタイトル（1 行）</li>
  *   <li>名前をタイトル、残りの見出しをサブタイトル（例: 「Alice」／「の勝利！！」）</li>
+ *   <li>タイトル全体をサブタイトル枠へ移して 2 倍表示に自動縮小（例: 「.RagedRoom051473の勝利！！」を 1 行）</li>
  *   <li>残りの見出しをタイトル、名前をサブタイトル（例: 「の勝利！！」／「VeryLongPlayerName」）</li>
  *   <li>上記に当てはまらない書式は 2 行へ折り返し、それでも収まらない部分は「…」で省略</li>
  * </ol>
@@ -84,6 +85,17 @@ public final class VictoryTitleFitter {
                 if (fittedSubtitle != null) {
                     return new VictoryTitleLayout(
                             TitleText.toComponent(nameRuns),
+                            TitleText.toComponent(fittedSubtitle));
+                }
+            }
+
+            // 名前が 4 倍では収まらないがタイトル全体が 2 倍に収まる場合は、
+            // タイトル全体をサブタイトル枠で自動縮小して 1 行で表示する。
+            if (TitleText.width(titleRuns) <= MAX_SUBTITLE_WIDTH) {
+                List<TitleText.Run> fittedSubtitle = combineIfFits(titleRuns, subtitleRuns, MAX_SUBTITLE_WIDTH);
+                if (fittedSubtitle != null) {
+                    return new VictoryTitleLayout(
+                            Component.empty(),
                             TitleText.toComponent(fittedSubtitle));
                 }
             }
