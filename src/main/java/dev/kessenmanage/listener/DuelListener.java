@@ -31,6 +31,9 @@ public final class DuelListener implements Listener {
                 && plugin.duels().isParticipant(player.getUniqueId())) {
             event.setKeepInventory(true);
             event.getDrops().clear();
+            event.setKeepLevel(true);
+            event.setShouldDropExperience(false);
+            event.setDroppedExp(0);
         }
         plugin.duels().handleDeath(player);
     }

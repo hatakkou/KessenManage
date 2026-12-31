@@ -35,7 +35,7 @@ Minecraft Paper 26.3　で決闘を行うプラグインです。
 - 全員が脱落した場合は引き分けとして `victory.draw-format` のメッセージを全員のチャットへ送ります。
 - 開始前のカウントダウン (既定 3 秒) 中は、参加者がダメージを受けたり与えたりしません。
 - 脱落判定は死亡または退出です。最後に生存者が残った陣営が勝利します。
-- 決闘中に死亡した場合は、既定でアイテムを保持します (`keep-inventory-on-death: false` でドロップに変更できます)。
+- 決闘中に死亡した場合は、既定でアイテムと経験値を保持します (`keep-inventory-on-death: false` でドロップに変更できます)。
 
 ## 報酬 (オプション)
 
@@ -96,7 +96,7 @@ Minecraft Paper 26.3　で決闘を行うプラグインです。
 ## 設定 (`plugins/KessenManage/config.yml`)
 
 - `countdown-seconds`: 開始前のカウントダウン秒数 (0〜60、既定 3)
-- `keep-inventory-on-death`: 決闘中の死亡時にアイテムを保持するか (既定 `true`)
+- `keep-inventory-on-death`: 決闘中の死亡時にアイテムと経験値を保持するか (既定 `true`)
 - `victory.radius`: タイトルと効果音を届ける半径 (既定 200)
 - `victory.title-format` / `subtitle-format`: 画面中央のタイトルとサブタイトル (`%winner%` が使えます)
 - `victory.broadcast-format` / `draw-format`: チャット全体への勝利メッセージ / 引き分けメッセージ (`%winner%` / `%loser%`)
