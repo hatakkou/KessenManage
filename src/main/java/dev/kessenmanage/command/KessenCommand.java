@@ -5,6 +5,7 @@ import dev.kessenmanage.config.ArenaSpawn;
 import dev.kessenmanage.config.KessenSettings;
 import dev.kessenmanage.duel.ActionResult;
 import dev.kessenmanage.duel.DuelMode;
+import dev.kessenmanage.duel.DuelOptions;
 import dev.kessenmanage.duel.DuelSide;
 import dev.kessenmanage.duel.TeamParser;
 import dev.kessenmanage.proposal.DuelProposal;
@@ -32,6 +33,7 @@ public final class KessenCommand implements CommandExecutor, TabCompleter {
     private static final String PERMISSION_ITEM = "kessen.item";
     private static final String PERMISSION_START = "kessen.start";
     private static final String PERMISSION_STOP = "kessen.stop";
+    private static final String PERMISSION_LOADOUT = "kessen.loadout";
     private static final String PERMISSION_ARENA = "kessen.arena";
     private static final String PERMISSION_CLEAR = "kessen.clear";
     private static final String PERMISSION_ADMIN = "kessen.admin";
@@ -61,6 +63,7 @@ public final class KessenCommand implements CommandExecutor, TabCompleter {
             case "status" -> handleStatus(sender);
             case "reload" -> handleReload(sender);
             case "arena" -> handleArena(sender, args);
+            case "loadout" -> handleLoadout(sender, args);
             case "clear" -> handleClear(sender, args);
             default -> {
                 sendUsage(sender, label);
@@ -160,16 +163,19 @@ public final class KessenCommand implements CommandExecutor, TabCompleter {
         if (!requirePermission(sender, PERMISSION_START)) {
             return true;
         }
-        if (args.length < 3) {
-            reply(sender, "使い方: /kessen start <プレイヤー1> <プレイヤー2> [プレイヤー3 ...]", NamedTextColor.YELLOW);
+        List<String> playerArgs = new ArrayList<>(Arrays.asList(args).subList(1, args.length));
+        boolean fixedLoadout = removeFixedFlag(playerArgs);
+        if (playerArgs.size() < 2) {
+            reply(sender, "使い方: /kessen start <プレイヤー1> <プレイヤー2> [プレイヤー3 ...] [-fixed]",
+                    NamedTextColor.YELLOW);
             return true;
         }
         List<Player> players = new ArrayList<>();
         List<String> unknown = new ArrayList<>();
-        for (int index = 1; index < args.length; index++) {
-            Player target = Bukkit.getPlayerExact(args[index]);
+        for (String name : playerArgs) {
+            Player target = Bukkit.getPlayerExact(name);
             if (target == null) {
-                unknown.add(args[index]);
+                unknown.add(name);
             } else {
                 players.add(target);
             }
@@ -182,7 +188,8 @@ public final class KessenCommand implements CommandExecutor, TabCompleter {
         for (Player player : players) {
             sides.add(DuelSide.of(player.getName(), player.getUniqueId()));
         }
-        ActionResult result = plugin.duels().startDuel(DuelMode.FFA, sides);
+        ActionResult result = plugin.duels().startDuel(
+                DuelMode.FFA, sides, new DuelOptions(fixedLoadout));
         replyResult(sender, result);
         return true;
     }
@@ -191,7 +198,8 @@ public final class KessenCommand implements CommandExecutor, TabCompleter {
         if (!requirePermission(sender, PERMISSION_START)) {
             return true;
         }
-        List<String> teamArgs = Arrays.asList(args).subList(1, args.length);
+        List<String> teamArgs = new ArrayList<>(Arrays.asList(args).subList(1, args.length));
+        boolean fixedLoadout = removeFixedFlag(teamArgs);
         TeamParser.Result parsed = TeamParser.parse(teamArgs, plugin.settings().maxTeams());
         if (!parsed.success()) {
             reply(sender, parsed.error(), NamedTextColor.RED);
@@ -219,9 +227,21 @@ public final class KessenCommand implements CommandExecutor, TabCompleter {
             reply(sender, "オンラインのプレイヤーが見つかりません: " + String.join("、", unknown), NamedTextColor.RED);
             return true;
         }
-        ActionResult result = plugin.duels().startDuel(DuelMode.TEAM, sides);
+        ActionResult result = plugin.duels().startDuel(
+                DuelMode.TEAM, sides, new DuelOptions(fixedLoadout));
         replyResult(sender, result);
         return true;
+    }
+
+    /**
+     * 末尾の -fixed フラグを取り除き、指定されていたら true を返す。
+     */
+    private static boolean removeFixedFlag(List<String> args) {
+        if (!args.isEmpty() && args.get(args.size() - 1).equalsIgnoreCase("-fixed")) {
+            args.remove(args.size() - 1);
+            return true;
+        }
+        return false;
     }
 
     private boolean handleStop(CommandSender sender) {
@@ -331,6 +351,31 @@ public final class KessenCommand implements CommandExecutor, TabCompleter {
         }
         plugin.reloadPluginConfig();
         reply(sender, "KessenManage の設定を再読み込みしました。", NamedTextColor.GREEN);
+        return true;
+    }
+
+    private boolean handleLoadout(CommandSender sender, String[] args) {
+        if (!requirePermission(sender, PERMISSION_LOADOUT)) {
+            return true;
+        }
+        if (args.length == 1) {
+            if (!(sender instanceof Player player)) {
+                reply(sender, "このコマンドはプレイヤーのみ実行できます。", NamedTextColor.RED);
+                return true;
+            }
+            if (plugin.loadout().hasBackup(player.getUniqueId())) {
+                reply(sender, "固定装備の決闘中は装備セットを編集できません。", NamedTextColor.RED);
+                return true;
+            }
+            plugin.loadout().openEditor(player);
+            return true;
+        }
+        if (args.length == 2 && args[1].equalsIgnoreCase("reset")) {
+            plugin.loadout().resetToDefaults();
+            reply(sender, "固定装備セットをデフォルト (木の斧、土×128、りんご×64) に戻しました。", NamedTextColor.GREEN);
+            return true;
+        }
+        reply(sender, "使い方: /kessen loadout [reset]", NamedTextColor.YELLOW);
         return true;
     }
 
@@ -487,8 +532,10 @@ public final class KessenCommand implements CommandExecutor, TabCompleter {
         reply(sender, "【KessenManage コマンド一覧】", NamedTextColor.GOLD);
         reply(sender, "/" + label + " menu - 決闘メニューを開く", NamedTextColor.WHITE);
         reply(sender, "/" + label + " item [player] - 決闘の書を受け取る / 指定したプレイヤーに渡す", NamedTextColor.WHITE);
-        reply(sender, "/" + label + " start <players...> - バトルロイヤルを開始", NamedTextColor.WHITE);
-        reply(sender, "/" + label + " team <players...> vs <players...> [vs ...] - チーム戦を開始", NamedTextColor.WHITE);
+        reply(sender, "/" + label + " start <players...> [-fixed] - バトルロイヤルを開始", NamedTextColor.WHITE);
+        reply(sender, "/" + label + " team <players...> vs <players...> [vs ...] [-fixed] - チーム戦を開始",
+                NamedTextColor.WHITE);
+        reply(sender, "/" + label + " loadout [reset] - 固定装備セットを編集 / 初期化", NamedTextColor.WHITE);
         reply(sender, "/" + label + " stop - 進行中の決闘を中止", NamedTextColor.WHITE);
         reply(sender, "/" + label + " win <player> - 指定プレイヤーの勝利で終了", NamedTextColor.WHITE);
         reply(sender, "/" + label + " accept <id> / deny <id> / withdraw <id> - 申請の承認・拒否・取り下げ",
@@ -518,12 +565,21 @@ public final class KessenCommand implements CommandExecutor, TabCompleter {
                 return List.of();
             }
             case "start" -> {
-                return filter(onlinePlayerNames(), current);
+                List<String> options = new ArrayList<>(onlinePlayerNames());
+                options.add("-fixed");
+                return filter(options, current);
             }
             case "team" -> {
                 List<String> options = new ArrayList<>(onlinePlayerNames());
                 options.add("vs");
+                options.add("-fixed");
                 return filter(options, current);
+            }
+            case "loadout" -> {
+                if (args.length == 2) {
+                    return filter(List.of("reset"), current);
+                }
+                return List.of();
             }
             case "win" -> {
                 return filter(onlinePlayerNames(), current);
@@ -571,6 +627,9 @@ public final class KessenCommand implements CommandExecutor, TabCompleter {
         }
         if (sender.hasPermission(PERMISSION_STOP)) {
             options.addAll(List.of("stop", "win"));
+        }
+        if (sender.hasPermission(PERMISSION_LOADOUT)) {
+            options.add("loadout");
         }
         if (sender.hasPermission(PERMISSION_ARENA)) {
             options.add("arena");

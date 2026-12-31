@@ -1,6 +1,7 @@
 package dev.kessenmanage.proposal;
 
 import dev.kessenmanage.duel.DuelMode;
+import dev.kessenmanage.duel.DuelOptions;
 import dev.kessenmanage.duel.DuelSide;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -27,6 +28,7 @@ public final class DuelProposal {
     private final String proposerName;
     private final Set<UUID> accepted;
     private final long createdAtMillis;
+    private final DuelOptions options;
 
     public DuelProposal(
             String code,
@@ -36,7 +38,8 @@ public final class DuelProposal {
             UUID proposer,
             String proposerName,
             Set<UUID> accepted,
-            long createdAtMillis
+            long createdAtMillis,
+            DuelOptions options
     ) {
         Objects.requireNonNull(code, "code");
         if (code.isBlank()) {
@@ -44,6 +47,7 @@ public final class DuelProposal {
         }
         this.code = code;
         this.mode = Objects.requireNonNull(mode, "mode");
+        this.options = Objects.requireNonNull(options, "options");
         Objects.requireNonNull(sides, "sides");
         Objects.requireNonNull(names, "names");
         this.proposer = Objects.requireNonNull(proposer, "proposer");
@@ -106,6 +110,10 @@ public final class DuelProposal {
 
     public DuelMode mode() {
         return mode;
+    }
+
+    public DuelOptions options() {
+        return options;
     }
 
     public List<DuelSide> sides() {

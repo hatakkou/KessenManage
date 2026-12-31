@@ -9,8 +9,10 @@ import dev.kessenmanage.duel.DuelManager;
 import dev.kessenmanage.item.MenuItemFactory;
 import dev.kessenmanage.listener.ClearListener;
 import dev.kessenmanage.listener.DuelListener;
+import dev.kessenmanage.listener.LoadoutListener;
 import dev.kessenmanage.listener.MenuItemListener;
 import dev.kessenmanage.listener.MenuListener;
+import dev.kessenmanage.loadout.LoadoutManager;
 import dev.kessenmanage.menu.MenuManager;
 import dev.kessenmanage.proposal.ProposalManager;
 import dev.kessenmanage.reward.RewardService;
@@ -36,12 +38,14 @@ public final class KessenManagePlugin extends JavaPlugin {
     private MenuManager menus;
     private MenuItemFactory items;
     private RangeClearManager clear;
+    private LoadoutManager loadout;
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
         loadSettings();
 
+        this.loadout = new LoadoutManager(this);
         this.duels = new DuelManager(this);
         this.proposals = new ProposalManager(this);
         this.announcer = new VictoryAnnouncer(this);
@@ -64,6 +68,7 @@ public final class KessenManagePlugin extends JavaPlugin {
         pluginManager.registerEvents(new MenuListener(), this);
         pluginManager.registerEvents(new DuelListener(this), this);
         pluginManager.registerEvents(new MenuItemListener(this), this);
+        pluginManager.registerEvents(new LoadoutListener(this), this);
         pluginManager.registerEvents(new ClearListener(this), this);
 
         getLogger().info("KessenManage を有効化しました。");
@@ -76,6 +81,9 @@ public final class KessenManagePlugin extends JavaPlugin {
         }
         if (proposals != null) {
             proposals.clear();
+        }
+        if (loadout != null) {
+            loadout.shutdown();
         }
         if (clear != null) {
             clear.shutdown();
@@ -124,6 +132,10 @@ public final class KessenManagePlugin extends JavaPlugin {
 
     public RangeClearManager clear() {
         return clear;
+    }
+
+    public LoadoutManager loadout() {
+        return loadout;
     }
 
     /**

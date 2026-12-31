@@ -83,6 +83,28 @@ public final class MainMenu extends KessenMenu {
                 statusLore,
                 plugin.duels().hasSession()));
 
+        boolean fixedLoadout = plugin.menus().fixedLoadoutEnabled(viewer.getUniqueId());
+        List<Component> fixedLore = new ArrayList<>();
+        fixedLore.add(Component.text("現在: " + (fixedLoadout ? "有効" : "無効"),
+                fixedLoadout ? NamedTextColor.GREEN : NamedTextColor.GRAY));
+        fixedLore.add(Component.text("ONのとき、あなたが申請する決闘は", NamedTextColor.GRAY));
+        fixedLore.add(Component.text("固定装備だけで戦います。", NamedTextColor.GRAY));
+        fixedLore.add(Component.empty());
+        fixedLore.add(Component.text("固定装備:", NamedTextColor.GOLD));
+        List<Component> loadoutSummary = plugin.loadout().summaryLore();
+        if (loadoutSummary.isEmpty()) {
+            fixedLore.add(Component.text("  (未設定)", NamedTextColor.RED));
+        } else {
+            fixedLore.addAll(loadoutSummary);
+        }
+        fixedLore.add(Component.text("クリックで切り替え", NamedTextColor.YELLOW));
+        inventory.setItem(24, MenuIcons.button(
+                Material.WOODEN_AXE,
+                Component.text("装備固定: " + (fixedLoadout ? "ON" : "OFF"),
+                        fixedLoadout ? NamedTextColor.GREEN : NamedTextColor.GRAY),
+                fixedLore,
+                fixedLoadout));
+
         inventory.setItem(26, MenuIcons.button(
                 Material.BARRIER,
                 Component.text("閉じる", NamedTextColor.RED),
@@ -98,6 +120,10 @@ public final class MainMenu extends KessenMenu {
             case 14 -> plugin.menus().openPlayerSelect(player, PlayerSelectMenu.Mode.FFA);
             case 16 -> plugin.menus().openRequestList(player);
             case 22 -> open();
+            case 24 -> {
+                plugin.menus().toggleFixedLoadout(player.getUniqueId());
+                open();
+            }
             case 26 -> player.closeInventory();
             default -> {
             }

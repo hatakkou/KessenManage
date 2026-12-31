@@ -4,6 +4,7 @@ import dev.kessenmanage.KessenManagePlugin;
 import dev.kessenmanage.config.KessenSettings;
 import dev.kessenmanage.duel.ActionResult;
 import dev.kessenmanage.duel.DuelMode;
+import dev.kessenmanage.duel.DuelOptions;
 import dev.kessenmanage.duel.DuelSide;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import java.security.SecureRandom;
@@ -50,12 +51,16 @@ public final class ProposalManager {
     /**
      * 新しい決闘の申請を作成し、承認待ちの参加者に通知する。
      */
-    public ActionResult submit(DuelMode mode, List<DuelSide> sides, Player proposer) {
+    public ActionResult submit(DuelMode mode, List<DuelSide> sides, Player proposer, DuelOptions options) {
         if (plugin.duels().hasSession()) {
             return ActionResult.fail("現在別の決闘が行われているため、申請できません。");
         }
         if (mode == null || sides == null || sides.size() < 2) {
             return ActionResult.fail("申請するには少なくとも 2 人（チーム戦では 2 チーム）の参加者が必要です。");
+        }
+        DuelOptions effectiveOptions = options == null ? DuelOptions.defaults() : options;
+        if (effectiveOptions.fixedLoadout() && !plugin.loadout().hasItems()) {
+            return ActionResult.fail("固定装備が設定されていないため申請できません。");
         }
 
         KessenSettings settings = plugin.settings();
@@ -118,7 +123,8 @@ public final class ProposalManager {
                 proposerId,
                 proposer.getName(),
                 accepted,
-                System.currentTimeMillis());
+                System.currentTimeMillis(),
+                effectiveOptions);
         proposals.put(code, proposal);
         ensureExpiryTask();
 
@@ -184,7 +190,8 @@ public final class ProposalManager {
                 proposal,
                 Component.text("全員の承認が完了しました。決闘を開始します！", NamedTextColor.GREEN),
                 playerId);
-        ActionResult startResult = plugin.duels().startDuel(proposal.mode(), proposal.sides());
+        ActionResult startResult = plugin.duels().startDuel(
+                proposal.mode(), proposal.sides(), proposal.options());
         if (!startResult.success()) {
             sendToInvolved(
                     proposal,
@@ -418,6 +425,11 @@ public final class ProposalManager {
         for (String line : ProposalText.describeSides(proposal)) {
             lines.add(Component.text(line, NamedTextColor.GRAY));
         }
+        boolean fixedLoadout = proposal.options().fixedLoadout();
+        lines.add(Component.text("装備: ", NamedTextColor.GRAY)
+                .append(Component.text(
+                        ProposalText.equipmentLabel(proposal.options()),
+                        fixedLoadout ? NamedTextColor.LIGHT_PURPLE : NamedTextColor.WHITE)));
 
         Component buttons = Component.text("[承認]", NamedTextColor.GREEN, TextDecoration.BOLD)
                 .clickEvent(ClickEvent.runCommand("/kessen accept " + proposal.code()))

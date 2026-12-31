@@ -120,6 +120,9 @@ public final class RequestListMenu extends KessenMenu {
         } else {
             lore.add(Component.text("あなたは参加者ではありません", NamedTextColor.GRAY));
         }
+        if (proposal.options().fixedLoadout()) {
+            lore.add(Component.text("装備: 固定（固定装備のみ）", NamedTextColor.LIGHT_PURPLE));
+        }
         lore.add(Component.text("承認状況: " + proposal.acceptedCount() + " / " + proposal.participantCount(),
                 NamedTextColor.GRAY));
         long remaining = proposal.remainingSeconds(

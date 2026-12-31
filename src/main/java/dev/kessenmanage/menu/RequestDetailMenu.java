@@ -66,6 +66,8 @@ public final class RequestDetailMenu extends KessenMenu {
         List<Component> lore = new ArrayList<>();
         lore.add(Component.text("申請者: " + proposal.proposerName(), NamedTextColor.GRAY));
         lore.add(Component.text("形式: " + ProposalText.modeLabel(proposal), NamedTextColor.YELLOW));
+        lore.add(Component.text("装備: " + ProposalText.equipmentLabel(proposal.options()),
+                proposal.options().fixedLoadout() ? NamedTextColor.LIGHT_PURPLE : NamedTextColor.GRAY));
         for (String line : ProposalText.describeSides(proposal)) {
             lore.add(Component.text(line, NamedTextColor.WHITE));
         }

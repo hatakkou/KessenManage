@@ -27,8 +27,9 @@ public final class DuelListener implements Listener {
     @EventHandler
     public void onPlayerDeath(PlayerDeathEvent event) {
         Player player = event.getEntity();
-        if (plugin.settings().keepInventoryOnDeath()
-                && plugin.duels().isParticipant(player.getUniqueId())) {
+        boolean participant = plugin.duels().isParticipant(player.getUniqueId());
+        boolean fixedLoadout = plugin.loadout().hasBackup(player.getUniqueId());
+        if (fixedLoadout || (plugin.settings().keepInventoryOnDeath() && participant)) {
             event.setKeepInventory(true);
             event.getDrops().clear();
             event.setKeepLevel(true);
@@ -43,13 +44,16 @@ public final class DuelListener implements Listener {
         Player player = event.getPlayer();
         plugin.duels().handleQuit(player);
         plugin.proposals().handleQuit(player);
+        plugin.menus().handleQuit(player.getUniqueId());
     }
 
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
+        Player player = event.getPlayer();
+        plugin.loadout().restoreOnJoin(player);
         MenuItemSettings item = plugin.settings().menuItem();
         if (item.enabled() && item.giveOnJoin()) {
-            plugin.items().give(event.getPlayer(), false);
+            plugin.items().give(player, false);
         }
     }
 

@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.kessenmanage.duel.DuelMode;
+import dev.kessenmanage.duel.DuelOptions;
 import dev.kessenmanage.duel.DuelSide;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -40,7 +41,8 @@ class DuelProposalTest {
                 ALICE,
                 "Alice",
                 Set.of(ALICE),
-                1000L);
+                1000L,
+                DuelOptions.defaults());
 
         assertEquals("ABC234", proposal.code());
         assertEquals(DuelMode.FFA, proposal.mode());
@@ -81,7 +83,8 @@ class DuelProposalTest {
                 ALICE,
                 "Alice",
                 Set.of(),
-                5000L);
+                5000L,
+                DuelOptions.defaults());
 
         assertTrue(proposal.isProposer(ALICE));
         assertFalse(proposal.isParticipant(ALICE));
@@ -105,7 +108,8 @@ class DuelProposalTest {
                 ALICE,
                 "Alice",
                 Set.of(ALICE),
-                10_000L);
+                10_000L,
+                DuelOptions.defaults());
 
         assertEquals(60L, proposal.remainingSeconds(10_000L, 60));
         assertEquals(31L, proposal.remainingSeconds(39_000L, 60));
@@ -124,7 +128,8 @@ class DuelProposalTest {
                 ALICE,
                 "Alice",
                 Set.of(ALICE),
-                0L);
+                0L,
+                DuelOptions.defaults());
 
         assertEquals(2, proposal.sides().size());
         assertEquals(List.of(ALICE, BOB, CAROL), proposal.participants());
@@ -135,35 +140,51 @@ class DuelProposalTest {
     void rejectsInvalidProposalData() {
         assertThrows(IllegalArgumentException.class, () -> new DuelProposal(
                 "A", DuelMode.FFA, List.of(DuelSide.of("Alice", ALICE)), names(), ALICE, "Alice",
-                Set.of(), 0L));
+                Set.of(), 0L, DuelOptions.defaults()));
         assertThrows(IllegalArgumentException.class, () -> new DuelProposal(
                 "A", DuelMode.FFA,
                 List.of(DuelSide.of("Alice", ALICE, BOB), DuelSide.of("Carol", CAROL)),
-                names(), ALICE, "Alice", Set.of(), 0L));
+                names(), ALICE, "Alice", Set.of(), 0L, DuelOptions.defaults()));
         assertThrows(IllegalArgumentException.class, () -> new DuelProposal(
                 "A", DuelMode.FFA,
                 List.of(DuelSide.of("Alice", ALICE), DuelSide.of("Alice2", ALICE)),
-                names(), ALICE, "Alice", Set.of(), 0L));
+                names(), ALICE, "Alice", Set.of(), 0L, DuelOptions.defaults()));
         assertThrows(IllegalArgumentException.class, () -> new DuelProposal(
                 "A", DuelMode.FFA,
                 List.of(DuelSide.of("Alice", ALICE), DuelSide.of("Bob", BOB)),
-                Map.of(ALICE, "Alice"), ALICE, "Alice", Set.of(), 0L));
+                Map.of(ALICE, "Alice"), ALICE, "Alice", Set.of(), 0L, DuelOptions.defaults()));
         assertThrows(IllegalArgumentException.class, () -> new DuelProposal(
                 "A", DuelMode.FFA,
                 List.of(DuelSide.of("Alice", ALICE), DuelSide.of("Bob", BOB)),
-                names(), ALICE, "Alice", Set.of(DAVE), 0L));
+                names(), ALICE, "Alice", Set.of(DAVE), 0L, DuelOptions.defaults()));
         assertThrows(IllegalArgumentException.class, () -> new DuelProposal(
                 " ", DuelMode.FFA,
                 List.of(DuelSide.of("Alice", ALICE), DuelSide.of("Bob", BOB)),
-                names(), ALICE, "Alice", Set.of(), 0L));
+                names(), ALICE, "Alice", Set.of(), 0L, DuelOptions.defaults()));
         assertThrows(IllegalArgumentException.class, () -> new DuelProposal(
                 "A", DuelMode.FFA,
                 List.of(DuelSide.of("Alice", ALICE), DuelSide.of("Bob", BOB)),
-                names(), ALICE, "  ", Set.of(), 0L));
+                names(), ALICE, "  ", Set.of(), 0L, DuelOptions.defaults()));
         assertThrows(IllegalArgumentException.class, () -> new DuelProposal(
                 "A", DuelMode.FFA,
                 List.of(DuelSide.of("Alice", ALICE), DuelSide.of("Bob", BOB)),
-                names(), ALICE, "Alice", Set.of(), -1L));
+                names(), ALICE, "Alice", Set.of(), -1L, DuelOptions.defaults()));
+    }
+
+    @Test
+    void optionsAreRetained() {
+        DuelProposal proposal = new DuelProposal(
+                "OPT001",
+                DuelMode.FFA,
+                List.of(DuelSide.of("Alice", ALICE), DuelSide.of("Bob", BOB)),
+                names(),
+                ALICE,
+                "Alice",
+                Set.of(ALICE),
+                0L,
+                new DuelOptions(true));
+
+        assertTrue(proposal.options().fixedLoadout());
     }
 
     @Test
@@ -178,7 +199,8 @@ class DuelProposalTest {
                 ALICE,
                 "Alice",
                 accepted,
-                0L);
+                0L,
+                DuelOptions.defaults());
 
         accepted.add(BOB);
 

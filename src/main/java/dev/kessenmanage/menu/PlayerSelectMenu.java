@@ -117,13 +117,16 @@ public final class PlayerSelectMenu extends KessenMenu {
                 false));
 
         boolean canSend = canSend();
+        boolean fixedLoadout = plugin.menus().fixedLoadoutEnabled(viewer.getUniqueId());
         inventory.setItem(50, MenuIcons.button(
                 canSend ? Material.LIME_CONCRETE : Material.GRAY_CONCRETE,
                 Component.text("申請する", canSend ? NamedTextColor.GREEN : NamedTextColor.GRAY),
                 canSend
                         ? List.of(
                                 Component.text("選択した相手に決闘を申請します。", NamedTextColor.GRAY),
-                                Component.text("相手が承認すると決闘が始まります。", NamedTextColor.GRAY))
+                                Component.text("相手が承認すると決闘が始まります。", NamedTextColor.GRAY),
+                                Component.text("装備固定: " + (fixedLoadout ? "有効" : "無効"),
+                                        fixedLoadout ? NamedTextColor.GREEN : NamedTextColor.GRAY))
                         : List.of(Component.text(
                                 mode == Mode.SINGLE ? "対戦相手を 1 人選んでください。" : "対戦相手を 1 人以上選んでください。",
                                 NamedTextColor.GRAY)),
@@ -140,6 +143,9 @@ public final class PlayerSelectMenu extends KessenMenu {
             lore.add(Component.text("自分も含めた全員がそれぞれ敵として戦います。", NamedTextColor.GRAY));
             lore.add(Component.text("3 人以上選ぶと本格的なバトルロイヤルになります。", NamedTextColor.GRAY));
         }
+        boolean fixedLoadout = plugin.menus().fixedLoadoutEnabled(viewer.getUniqueId());
+        lore.add(Component.text("装備固定: " + (fixedLoadout ? "有効（固定装備のみ）" : "無効"),
+                fixedLoadout ? NamedTextColor.GREEN : NamedTextColor.GRAY));
         if (selected.isEmpty()) {
             lore.add(Component.text("選択中: なし", NamedTextColor.YELLOW));
         } else {
@@ -254,7 +260,8 @@ public final class PlayerSelectMenu extends KessenMenu {
         for (Player target : targets) {
             sides.add(DuelSide.of(target.getName(), target.getUniqueId()));
         }
-        ActionResult result = plugin.proposals().submit(DuelMode.FFA, sides, player);
+        ActionResult result = plugin.proposals().submit(
+                DuelMode.FFA, sides, player, plugin.menus().optionsFor(player.getUniqueId()));
         if (result.success()) {
             MenuUtil.send(player, result.message(), NamedTextColor.GREEN);
             player.closeInventory();

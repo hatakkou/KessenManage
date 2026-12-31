@@ -1,6 +1,7 @@
 package dev.kessenmanage.proposal;
 
 import dev.kessenmanage.duel.DuelMode;
+import dev.kessenmanage.duel.DuelOptions;
 import dev.kessenmanage.duel.DuelSide;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,6 +26,16 @@ public final class ProposalText {
 
     public static String modeLabel(DuelProposal proposal) {
         return modeLabel(proposal.mode(), proposal.participantCount());
+    }
+
+    /**
+     * 装備オプションの表示用ラベル。
+     */
+    public static String equipmentLabel(DuelOptions options) {
+        if (options != null && options.fixedLoadout()) {
+            return "固定（固定装備のみで戦います）";
+        }
+        return "通常";
     }
 
     /**

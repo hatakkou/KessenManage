@@ -95,6 +95,9 @@ public final class TeamBuilderMenu extends KessenMenu {
             String memberText = members.isEmpty() ? "なし" : MenuUtil.namesOf(members);
             infoLore.add(Component.text("・" + teamNames.get(teamIndex) + ": " + memberText, teamColor(teamIndex)));
         }
+        boolean fixedLoadout = plugin.menus().fixedLoadoutEnabled(viewer.getUniqueId());
+        infoLore.add(Component.text("装備固定: " + (fixedLoadout ? "有効（固定装備のみ）" : "無効"),
+                fixedLoadout ? NamedTextColor.GREEN : NamedTextColor.GRAY));
         inventory.setItem(4, MenuIcons.button(
                 Material.PAPER,
                 Component.text("チーム戦 (" + teamCount + " チーム)", NamedTextColor.GOLD),
@@ -181,6 +184,8 @@ public final class TeamBuilderMenu extends KessenMenu {
         if (ready) {
             sendLore.add(Component.text("編成したチームでチーム戦を申請します。", NamedTextColor.GRAY));
             sendLore.add(Component.text("各チームのメンバー全員の承認で決闘が始まります。", NamedTextColor.GRAY));
+            sendLore.add(Component.text("装備固定: " + (fixedLoadout ? "有効" : "無効"),
+                    fixedLoadout ? NamedTextColor.GREEN : NamedTextColor.GRAY));
         } else {
             sendLore.add(Component.text("2 チーム以上にメンバーを入れてください。", NamedTextColor.GRAY));
             sendLore.add(Component.text("現在メンバーがいるチーム: " + readyTeamCount() + " / " + teamCount, NamedTextColor.DARK_GRAY));
@@ -323,7 +328,8 @@ public final class TeamBuilderMenu extends KessenMenu {
             sides.add(new DuelSide(teamNames.get(teamIndex), onlineMembers));
         }
 
-        ActionResult result = plugin.proposals().submit(DuelMode.TEAM, sides, player);
+        ActionResult result = plugin.proposals().submit(
+                DuelMode.TEAM, sides, player, plugin.menus().optionsFor(player.getUniqueId()));
         if (result.success()) {
             MenuUtil.send(player, result.message(), NamedTextColor.GREEN);
             player.closeInventory();

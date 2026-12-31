@@ -66,7 +66,7 @@ public final class DuelManager {
      * 指定した陣営構成で決闘を開始する。
      * FFA では各陣営は 1 人、TEAM では各陣営が 1 チームとして扱う。
      */
-    public ActionResult startDuel(DuelMode mode, List<DuelSide> sides) {
+    public ActionResult startDuel(DuelMode mode, List<DuelSide> sides, DuelOptions options) {
         if (session != null) {
             return ActionResult.fail("現在別の決闘が行われているため開始できません。");
         }
@@ -80,6 +80,10 @@ public final class DuelManager {
         KessenSettings settings = plugin.settings();
         if (mode == DuelMode.TEAM && sides.size() > settings.maxTeams()) {
             return ActionResult.fail("チームは最大 " + settings.maxTeams() + " チームまでです。");
+        }
+        DuelOptions effectiveOptions = options == null ? DuelOptions.defaults() : options;
+        if (effectiveOptions.fixedLoadout() && !plugin.loadout().hasItems()) {
+            return ActionResult.fail("固定装備が設定されていないため開始できません。");
         }
 
         List<DuelSide> normalizedSides = new ArrayList<>(sides.size());
@@ -118,10 +122,22 @@ public final class DuelManager {
             normalizedSides.add(new DuelSide(sideName, members));
         }
 
+        if (effectiveOptions.fixedLoadout()) {
+            List<UUID> applied = new ArrayList<>(names.size());
+            for (UUID participant : names.keySet()) {
+                Player player = Bukkit.getPlayer(participant);
+                if (player == null || !plugin.loadout().applyTo(player)) {
+                    plugin.loadout().restoreAll(applied);
+                    return ActionResult.fail("固定装備を適用できませんでした: " + names.get(participant));
+                }
+                applied.add(participant);
+            }
+        }
+
         DuelSession.State initialState = settings.countdownSeconds() > 0
                 ? DuelSession.State.COUNTDOWN
                 : DuelSession.State.ACTIVE;
-        DuelSession newSession = new DuelSession(mode, normalizedSides, names, initialState);
+        DuelSession newSession = new DuelSession(mode, normalizedSides, names, effectiveOptions, initialState);
 
         this.session = newSession;
         this.countdownSecondsLeft = settings.countdownSeconds();
@@ -431,9 +447,13 @@ public final class DuelManager {
     }
 
     private void clearCurrentSession() {
+        DuelSession current = this.session;
         this.session = null;
         this.countdownSecondsLeft = 0;
         cancelCountdownTask();
+        if (current != null && current.options().fixedLoadout()) {
+            plugin.loadout().restoreAll(current.participants());
+        }
     }
 
     /**
@@ -477,6 +497,9 @@ public final class DuelManager {
             lines.add("状態: 決闘中");
         }
         lines.add("形式: " + ProposalText.modeLabel(current.mode(), current.participantCount()));
+        if (current.options().fixedLoadout()) {
+            lines.add("装備: 固定（固定装備のみ）");
+        }
         for (int sideIndex = 0; sideIndex < current.sides().size(); sideIndex++) {
             DuelSide side = current.side(sideIndex);
             if (current.mode() == DuelMode.TEAM) {

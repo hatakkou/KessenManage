@@ -25,6 +25,7 @@ public final class DuelSession {
     private final List<UUID> participants;
     private final Map<UUID, Integer> sideByPlayer;
     private final Map<UUID, String> participantNames;
+    private final DuelOptions options;
     private final Set<UUID> eliminated = new LinkedHashSet<>();
     private State state;
 
@@ -32,11 +33,13 @@ public final class DuelSession {
             DuelMode mode,
             List<DuelSide> sides,
             Map<UUID, String> participantNames,
+            DuelOptions options,
             State initialState
     ) {
         this.mode = Objects.requireNonNull(mode, "mode");
         Objects.requireNonNull(sides, "sides");
         Objects.requireNonNull(participantNames, "participantNames");
+        this.options = Objects.requireNonNull(options, "options");
         this.state = Objects.requireNonNull(initialState, "initialState");
 
         if (sides.size() < 2) {
@@ -76,6 +79,10 @@ public final class DuelSession {
 
     public DuelMode mode() {
         return mode;
+    }
+
+    public DuelOptions options() {
+        return options;
     }
 
     public List<DuelSide> sides() {

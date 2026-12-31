@@ -78,7 +78,8 @@ public final class MenuItemListener implements Listener {
         List<DuelSide> sides = List.of(
                 DuelSide.of(player.getName(), player.getUniqueId()),
                 DuelSide.of(target.getName(), target.getUniqueId()));
-        ActionResult result = plugin.proposals().submit(DuelMode.FFA, sides, player);
+        ActionResult result = plugin.proposals().submit(
+                DuelMode.FFA, sides, player, plugin.menus().optionsFor(player.getUniqueId()));
         player.sendMessage(Component.text(
                 result.message(), result.success() ? NamedTextColor.GREEN : NamedTextColor.RED));
     }

@@ -53,6 +53,30 @@ Minecraft Paper 26.3　で決闘を行うプラグインです。
 - 決闘開始時に、陣営ごとに `arena.spawns[陣営番号 % 登録スポーン数]` へテレポートします
 - `/kessen arena list` で一覧、`/kessen arena disable` で無効化、`/kessen arena clear` で全削除
 
+## 装備固定 (オプション)
+
+決闘のオプションとして、決められた固定装備だけで戦う「装備固定」を利用できます。
+
+- デフォルトの固定装備は **木の斧×1、土×64×2スタック、りんご×64** です
+- 決闘開始時に参加者全員の所持品 (ホットバー・メインインベントリ・防具・オフハンド) を退避し、固定装備を付与します
+- 決闘終了時 (勝利・引き分け・中止・カウントダウン中の中断・退出・プラグイン停止) に、退避した装備を元に戻します
+- オフラインで終了した場合やサーバーがクラッシュした場合も、次回ログイン時に復元します
+- 固定決闘中は死亡時のアイテム保持が強制され、アイテムのドロップ・拾得・他のインベントリの操作は禁止されます
+- 経験値とエンダーチェストは退避対象外です
+
+### 装備セットの編集
+
+- `/kessen loadout` で仮想チェスト GUI が開き、固定装備を自由に出し入れできます (ブロックは設置されません)
+  - 上3段: メインインベントリ / 4段目: ホットバー / 5段目: 防具4枠+オフハンド に対応します
+  - 閉じると内容が `plugins/KessenManage/loadout.yml` に保存されます (空の状態では保存されません)
+- `/kessen loadout reset` でデフォルトの装備に戻します
+
+### オプションの指定
+
+- **メニューから**: メインメニューの「装備固定: ON/OFF」を切り替えると、自分が申請する決闘が装備固定になります
+- **コマンドから**: `/kessen start <プレイヤー...> -fixed` または `/kessen team <...> -fixed`
+- 申請の通知・一覧・詳細画面に「装備: 固定」と表示されます
+
 ## 範囲消去 (マーカーエリア)
 
 `config.yml` の `clear.marker-material` (既定 `GOLD_BLOCK`) のブロックを地面などに置くと、そのブロック1個1個がエリアの柱になります。
@@ -78,8 +102,9 @@ Minecraft Paper 26.3　で決闘を行うプラグインです。
 | `/kessen` または `/kessen menu` | 決闘メニューを開く | `kessen.duel` (全員) |
 | `/kessen item` | 「決闘の書」を受け取る | `kessen.duel` (全員) |
 | `/kessen item <プレイヤー\|セレクタ>` | 「決闘の書」を指定したプレイヤーに付与 (`@p` / `@a` / `@r` / `@s` やプレイヤー名。コマンドブロック・コンソールからも可) | `kessen.item` (OP) |
-| `/kessen start <players...>` | バトルロイヤルを開始 | `kessen.start` (OP) |
-| `/kessen team <players...> vs <players...> [vs ...]` | チーム戦を開始 | `kessen.start` (OP) |
+| `/kessen start <players...> [-fixed]` | バトルロイヤルを開始 (`-fixed` で装備固定) | `kessen.start` (OP) |
+| `/kessen team <players...> vs <players...> [vs ...] [-fixed]` | チーム戦を開始 (`-fixed` で装備固定) | `kessen.start` (OP) |
+| `/kessen loadout` / `/kessen loadout reset` | 固定装備セットを編集 / デフォルトに戻す | `kessen.loadout` (OP) |
 | `/kessen stop` | 進行中の決闘を中止 | `kessen.stop` (OP) |
 | `/kessen win <player>` | 指定プレイヤーの勝利として終了 | `kessen.stop` (OP) |
 | `/kessen accept <ID>` | 申請を承認 | `kessen.duel` (全員) |
@@ -111,6 +136,7 @@ Minecraft Paper 26.3　で決闘を行うプラグインです。
 - `clear.blocks-per-tick`: 1ティックあたりに空気へ置き換える最大ブロック数 (既定 2000)
 
 マーカーエリアと例外のデータは `plugins/KessenManage/clear-areas.yml` に保存されます。
+固定装備セットは `plugins/KessenManage/loadout.yml`、決闘中に退避したプレイヤーの所持品は `plugins/KessenManage/saved-inventories.yml` に保存されます。
 
 書式には MiniMessage 記法 (`<gold>`, `<bold>` など) が使えます。`%winner%` / `%loser%` に置き換わる値はタグとして解釈されません。設定値が欠けている・不正な場合は警告ログを出し、安全な既定値で動作します。
 
@@ -118,7 +144,7 @@ Minecraft Paper 26.3　で決闘を行うプラグインです。
 
 - 必要環境: Java 25 (JDK 25) / Gradle 9.9.0 (同梱の Gradle Wrapper を利用できます)
 - ビルド: `.\gradlew.bat build` → `build/libs/KessenManage-1.1.0.jar` が生成されます
-- テスト: `.\gradlew.bat test` (ユニットテスト 56 件)
+- テスト: `.\gradlew.bat test` (ユニットテスト 61 件)
 - 開発用サーバー: `.\gradlew.bat runServer` (Paper 26.3 を起動。初回は `run/eula.txt` に `eula=true` の記入が必要です)
 - 本番サーバーへの導入: `KessenManage-1.1.0.jar` を `plugins/` に配置します
 
@@ -126,4 +152,4 @@ Minecraft Paper 26.3　で決闘を行うプラグインです。
 ## 補足
 
 - `/kessen arena` で設定を保存すると、Bukkit の仕様により `config.yml` のコメントが失われます (設定値は保持されます)。マーカーエリア機能は別ファイル `clear-areas.yml` に保存するため、`config.yml` のコメントは失われません。
-- ユニットテストは `KessenSettings` / `TeamParser` / `DuelSession` / `DuelProposal` / `VictoryTitleFitter` / `ClearArea` を対象に 56 件用意しています。
+- ユニットテストは `KessenSettings` / `TeamParser` / `DuelSession` / `DuelProposal` / `VictoryTitleFitter` / `ClearArea` / `LoadoutLayout` を対象に 61 件用意しています。

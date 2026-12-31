@@ -1,6 +1,10 @@
 package dev.kessenmanage.menu;
 
 import dev.kessenmanage.KessenManagePlugin;
+import dev.kessenmanage.duel.DuelOptions;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
@@ -10,9 +14,38 @@ import org.bukkit.entity.Player;
  */
 public final class MenuManager {
     private final KessenManagePlugin plugin;
+    private final Set<UUID> fixedLoadoutEnabled = new HashSet<>();
 
     public MenuManager(KessenManagePlugin plugin) {
         this.plugin = plugin;
+    }
+
+    /**
+     * プレイヤーがメニューから申請する決闘のオプション。
+     */
+    public DuelOptions optionsFor(UUID playerId) {
+        return new DuelOptions(fixedLoadoutEnabled.contains(playerId));
+    }
+
+    public boolean fixedLoadoutEnabled(UUID playerId) {
+        return fixedLoadoutEnabled.contains(playerId);
+    }
+
+    /**
+     * 装備固定オプションの ON/OFF を切り替える。
+     *
+     * @return 切り替え後の状態 (true: ON)
+     */
+    public boolean toggleFixedLoadout(UUID playerId) {
+        if (fixedLoadoutEnabled.remove(playerId)) {
+            return false;
+        }
+        fixedLoadoutEnabled.add(playerId);
+        return true;
+    }
+
+    public void handleQuit(UUID playerId) {
+        fixedLoadoutEnabled.remove(playerId);
     }
 
     /**

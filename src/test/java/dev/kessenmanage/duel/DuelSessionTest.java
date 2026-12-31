@@ -37,6 +37,7 @@ class DuelSessionTest {
                 DuelMode.FFA,
                 List.of(DuelSide.of("Alice", ALICE), DuelSide.of("Bob", BOB), DuelSide.of("Carol", CAROL)),
                 names(ALICE, BOB, CAROL),
+                DuelOptions.defaults(),
                 DuelSession.State.COUNTDOWN);
 
         assertTrue(session.isCountdown());
@@ -70,6 +71,7 @@ class DuelSessionTest {
                 DuelMode.TEAM,
                 List.of(DuelSide.of("赤", ALICE, BOB), DuelSide.of("青", CAROL, DAVE)),
                 names(ALICE, BOB, CAROL, DAVE),
+                DuelOptions.defaults(),
                 DuelSession.State.ACTIVE);
 
         assertTrue(session.isActive());
@@ -97,6 +99,7 @@ class DuelSessionTest {
                 DuelMode.FFA,
                 List.of(DuelSide.of("Alice", ALICE), DuelSide.of("Bob", BOB)),
                 names(ALICE, BOB),
+                DuelOptions.defaults(),
                 DuelSession.State.COUNTDOWN);
 
         session.activate();
@@ -111,16 +114,19 @@ class DuelSessionTest {
                 DuelMode.FFA,
                 List.of(DuelSide.of("Alice", ALICE)),
                 names(ALICE),
+                DuelOptions.defaults(),
                 DuelSession.State.ACTIVE));
         assertThrows(IllegalArgumentException.class, () -> new DuelSession(
                 DuelMode.FFA,
                 List.of(DuelSide.of("Alice", ALICE, BOB), DuelSide.of("Carol", CAROL)),
                 names(ALICE, BOB, CAROL),
+                DuelOptions.defaults(),
                 DuelSession.State.ACTIVE));
         assertThrows(IllegalArgumentException.class, () -> new DuelSession(
                 DuelMode.FFA,
                 List.of(DuelSide.of("Alice", ALICE), DuelSide.of("Alice2", ALICE)),
                 names(ALICE),
+                DuelOptions.defaults(),
                 DuelSession.State.ACTIVE));
     }
 
@@ -130,7 +136,20 @@ class DuelSessionTest {
                 DuelMode.FFA,
                 List.of(DuelSide.of("Alice", ALICE), DuelSide.of("Bob", BOB)),
                 Map.of(ALICE, "Alice"),
+                DuelOptions.defaults(),
                 DuelSession.State.ACTIVE));
+    }
+
+    @Test
+    void optionsAreRetained() {
+        DuelSession session = new DuelSession(
+                DuelMode.FFA,
+                List.of(DuelSide.of("Alice", ALICE), DuelSide.of("Bob", BOB)),
+                names(ALICE, BOB),
+                new DuelOptions(true),
+                DuelSession.State.ACTIVE);
+
+        assertTrue(session.options().fixedLoadout());
     }
 
     @Test
